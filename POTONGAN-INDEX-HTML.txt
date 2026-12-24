@@ -1,0 +1,34 @@
+================================================================
+POTONGAN MINIMAL UNTUK index.html (HanziCraft v14.12.01.F)
+================================================================
+
+1) Di dalam <head> (tepat sebelum </head>), tambahkan 1 baris ini:
+
+<link rel="manifest" href="./manifest.json" />
+
+
+2) (PENTING untuk PWABuilder) Di dalam <script> index.html, cari baris:
+   const mf = { name: 'HanziCraft Sisteng v14.12.01.F', ...
+   Beri komentar // pada 2 baris pembuatan <link rel="manifest"> blob dinamis:
+   // const lnk = document.createElement('link');
+   // lnk.rel = 'manifest'; lnk.href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' }));
+   // document.head.appendChild(lnk);
+   (Supaya PWABuilder hanya membaca ./manifest.json statis dengan ikon PNG 192 & 512.)
+
+
+3) Tepat sebelum </body> di bagian paling bawah index.html, tambahkan:
+
+<script src="./firebase-sync.js" defer></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then(function (reg) {
+          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        })
+        .catch(function (err) {
+          console.warn('SW gagal daftar:', err);
+        });
+    });
+  }
+</script>
